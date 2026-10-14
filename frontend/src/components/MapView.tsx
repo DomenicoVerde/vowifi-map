@@ -2,7 +2,8 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import L from "leaflet";
-import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from "react-leaflet";
+import { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, ZoomControl, useMap } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import type { EpdgMarker } from "../types";
 import type { Theme } from "../useTheme";
@@ -39,7 +40,27 @@ function createClusterIcon(cluster: { getAllChildMarkers(): L.Marker[] }) {
   return L.divIcon({ html, className: "epdg-cluster-wrapper", iconSize: L.point(38, 38, true) });
 }
 
-export function MapView({ markers, theme }: { markers: EpdgMarker[]; theme: Theme }) {
+// Zooms the map to the given markers whenever they change (used when a
+// country filter is active, so the selected operators come into view).
+function FitToMarkers({ markers }: { markers: EpdgMarker[] }) {
+  const map = useMap();
+  useEffect(() => {
+    if (markers.length === 0) return;
+    const bounds = L.latLngBounds(markers.map((m) => [m.latitude, m.longitude]));
+    map.flyToBounds(bounds, { padding: [60, 60], maxZoom: 6 });
+  }, [map, markers]);
+  return null;
+}
+
+export function MapView({
+  markers,
+  theme,
+  fitToMarkers,
+}: {
+  markers: EpdgMarker[];
+  theme: Theme;
+  fitToMarkers: boolean;
+}) {
   return (
     <MapContainer
       center={[20, 10]}
@@ -51,6 +72,7 @@ export function MapView({ markers, theme }: { markers: EpdgMarker[]; theme: Them
     >
       <TileLayer key={theme} url={TILE_URL[theme]} attribution={TILE_ATTRIBUTION} />
       <ZoomControl position="bottomright" />
+      {fitToMarkers && <FitToMarkers markers={markers} />}
       <MarkerClusterGroup
         chunkedLoading
         maxClusterRadius={40}

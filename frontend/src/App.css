@@ -151,6 +151,24 @@
   color: var(--text-dim);
 }
 
+.header__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.header__filter select {
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--surface);
+  color: var(--surface-text);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .header__stats {
   display: flex;
   flex-wrap: wrap;
