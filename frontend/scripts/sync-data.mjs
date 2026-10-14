@@ -4,14 +4,21 @@
 // whether or not it actually answered the IKE_SA_INIT probe — the map
 // tells the two cases apart visually instead of filtering one out.
 // Run automatically before dev/build (see package.json) so the site always
-// ships whatever backend/data/results.json currently contains.
-import { readFileSync, writeFileSync } from "node:fs";
+// ships whatever backend/data/results.json currently contains. The generated
+// markers.json is committed, so where results.json is absent (e.g. the
+// GitHub Actions deploy) the committed copy is used as-is.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sourcePath = path.resolve(here, "../../backend/data/results.json");
 const outPath = path.resolve(here, "../public/data/markers.json");
+
+if (!existsSync(sourcePath)) {
+  console.log(`No ${path.relative(process.cwd(), sourcePath)}, keeping the committed markers.json`);
+  process.exit(0);
+}
 
 const operators = JSON.parse(readFileSync(sourcePath, "utf-8"));
 

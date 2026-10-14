@@ -38,12 +38,13 @@ npm run preview   # serve the dist/ build locally, to sanity-check before deploy
 
 ## Deployment
 
-To deploy the map manually via [`gh-pages`](https://www.npmjs.com/package/gh-pages):
+Every push to `main` that touches `frontend/` is built and published to GitHub Pages by
+[`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) (it can also be run by hand
+from the Actions tab). One-time setup on GitHub:
 
-```bash
-npm run build
-npx gh-pages -d dist
-```
+- Settings → Pages → Source: **GitHub Actions**.
+- Settings → Secrets and variables → Actions: add `VITE_CARTO_API_KEY` with the CARTO key.
 
-GitHub Pages is configured under Settings → Pages → **Deploy from a branch** → `gh-pages` →
-`/ (root)`.
+The map data comes from the committed `public/data/markers.json`, since `backend/data/` is not
+in version control. After a new scan, run `npm run sync-data` (or `npm run dev`/`build`) to
+regenerate it from `backend/data/results.json`, then commit and push it.
